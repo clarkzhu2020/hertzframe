@@ -1,0 +1,35 @@
+app:
+  name: "HertzFrame"
+  env: "local"
+  debug: true
+  host: "127.0.0.1"
+  port: "8888"
+  timezone: "UTC"
+
+database:
+  default: "sqlite"
+  connections:
+    sqlite:
+      driver: "sqlite"
+      database: "storage/database.db"
+    mysql:
+      driver: "mysql"
+      host: "127.0.0.1"
+      port: "3306"
+      database: "hertzframe"
+      username: "root"
+      password: ""
+    postgres:
+      driver: "postgres"
+      host: "127.0.0.1"
+      port: "5432"
+      database: "hertzframe"
+      username: "postgres"
+      password: ""
+
+logging:
+  default: "single"
+  channels:
+    single:
+      driver: "single"
+      path: "storage/logs/hertzframe.log"
