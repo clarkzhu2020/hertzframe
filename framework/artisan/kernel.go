@@ -4,12 +4,22 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/goravel/hertzframe/app"
 	"github.com/spf13/cobra"
 )
 
 // Kernel handles artisan commands
 type Kernel struct {
 	rootCmd *cobra.Command
+}
+
+// registerCoreCommands registers core commands like container and migrate
+func (k *Kernel) registerCoreCommands() {
+	// Add container commands
+	k.addContainerCommands()
+
+	// Add database commands
+	k.addDatabaseCommands()
 }
 
 // NewKernel creates a new artisan kernel
@@ -41,8 +51,16 @@ func (k *Kernel) Handle(args []string) {
 
 // registerCommands registers all available artisan commands
 func (k *Kernel) registerCommands() {
+	// Register core commands
+	k.registerCoreCommands()
+
 	// Add make commands
 	k.addMakeCommands()
+	// Add make commands
+	k.addMakeCommands()
+
+	// Add container commands
+	k.addContainerCommands()
 
 	// Add database commands
 	k.addDatabaseCommands()
@@ -120,6 +138,58 @@ func (k *Kernel) addDatabaseCommands() {
 			rollbackMigrations()
 		},
 	})
+}
+
+// addContainerCommands adds container-related commands
+func (k *Kernel) addContainerCommands() {
+	containerCmd := &cobra.Command{
+		Use:   "container",
+		Short: "HertzFrame Container Commands",
+	}
+
+	// container:bind command
+	containerCmd.AddCommand(&cobra.Command{
+		Use:   "bind [interface] [implementation]",
+		Short: "Bind an interface to an implementation in the container",
+		Args:  cobra.ExactArgs(2),
+		Run: func(cmd *cobra.Command, args []string) {
+			bindInterface(args[0], args[1])
+		},
+	})
+
+	// container:complete command
+	containerCmd.AddCommand(&cobra.Command{
+		Use:   "complete",
+		Short: "Complete the container configuration",
+		Run: func(cmd *cobra.Command, args []string) {
+			completeContainer()
+		},
+	})
+
+	k.rootCmd.AddCommand(containerCmd)
+}
+
+// bindInterface binds an interface to an implementation in the container
+func bindInterface(interfaceName, implementation string) {
+	fmt.Printf("Binding %s to %s\n", interfaceName, implementation)
+
+	// 实现绑定逻辑
+	container := app.GetContainer()
+	binding := &framework.container.Binding{
+		Contract:       interfaceName,
+		Implementation: implementation,
+		IsShared:       true,
+	}
+	container.Bind(binding)
+}
+
+// completeContainer completes the container configuration
+func completeContainer() {
+	fmt.Println("Completing container configuration...")
+
+	// 实现容器完成逻辑
+	container := app.GetContainer()
+	container.Complete()
 }
 
 // addServeCommand adds the serve command to start the development server

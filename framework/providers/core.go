@@ -1,10 +1,13 @@
 package providers
 
 import (
-	"hertzframe/framework/config"
-	"hertzframe/framework/database"
-	"hertzframe/framework/middleware"
+	"fmt"
+	"hertzframe/config"
+	"hertzframe/database"
+	"hertzframe/middleware"
 )
+
+// Additional imports for core services
 
 // ConfigServiceProvider provides configuration services
 type ConfigServiceProvider struct {
@@ -20,8 +23,42 @@ func NewConfigServiceProvider(cfg *config.Config) *ConfigServiceProvider {
 
 // Register registers configuration services
 func (csp *ConfigServiceProvider) Register() error {
-	// Configuration is already initialized in the bootstrap
-	// This is just a placeholder for consistency
+	// Initialize core service container
+	if err := bootstrap.InitContainer(); err != nil {
+		return fmt.Errorf("failed to initialize container: %v", err)
+	}
+
+	// Bind basic interfaces
+	container.Bind[*config.Config](cfg)
+
+	return nil
+}
+
+// CoreServiceProvider provides core framework services
+type CoreServiceProvider struct {
+	BaseProvider
+	app *Application
+}
+
+// NewCoreServiceProvider creates a new core service provider
+func NewCoreServiceProvider(app *Application) *CoreServiceProvider {
+	return &CoreServiceProvider{
+		app: app,
+	}
+}
+
+// Register registers core framework services
+func (provider *CoreServiceProvider) Register() error {
+	// Initialize HTTP kernel
+	if err := provider.app.MakeHTTPKernel(); err != nil {
+		return fmt.Errorf("failed to initialize HTTP kernel: %v", err)
+	}
+
+	// Initialize event dispatcher
+	if err := provider.app.InitEvents(); err != nil {
+		return fmt.Errorf("failed to initialize event dispatcher: %v", err)
+	}
+
 	return nil
 }
 
