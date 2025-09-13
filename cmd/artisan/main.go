@@ -1,8 +1,9 @@
 package main
 
 import (
-	"hertzframe/framework/artisan"
 	"os"
+
+	"hertzframe/framework/artisan"
 )
 
 func main() {

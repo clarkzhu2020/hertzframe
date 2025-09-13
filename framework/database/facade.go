@@ -1,8 +1,9 @@
 package database
 
 import (
-	"hertzframe/framework/config"
 	"sync"
+
+	"hertzframe/framework/config"
 
 	"gorm.io/gorm"
 )

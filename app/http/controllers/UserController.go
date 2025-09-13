@@ -2,11 +2,10 @@ package controllers
 
 import (
 	"context"
+
 	"hertzframe/framework/controllers"
 
 	"github.com/cloudwego/hertz/pkg/app"
-	"github.com/cloudwego/hertz/pkg/common/utils"
-	"github.com/cloudwego/hertz/pkg/protocol/consts"
 )
 
 // UserController handles UserController related requests

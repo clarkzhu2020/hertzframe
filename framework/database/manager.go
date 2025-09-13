@@ -2,8 +2,9 @@ package database
 
 import (
 	"fmt"
-	"hertzframe/framework/config"
 	"log"
+
+	"hertzframe/framework/config"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"

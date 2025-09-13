@@ -1,8 +1,9 @@
 package providers
 
 import (
-	"hertzframe/framework/config"
 	"log"
+
+	"hertzframe/framework/config"
 )
 
 // ServiceProvider defines the interface for service providers

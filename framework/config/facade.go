@@ -26,13 +26,17 @@ func Initialize() {
 
 // GetInstance returns the global config instance
 func GetInstance() *Config {
-	mutex.RLock()
-	defer mutex.RUnlock()
-
 	if !initialized {
-		Initialize()
+		mutex.Lock()
+		if !initialized {
+			instance = Load()
+			initialized = true
+		}
+		mutex.Unlock()
 	}
 
+	mutex.RLock()
+	defer mutex.RUnlock()
 	return instance
 }
 

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/goravel/hertzframe/app"
+	"hertzframe/app"
 	"github.com/spf13/cobra"
 )
 

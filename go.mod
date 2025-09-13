@@ -1,4 +1,4 @@
-module github.com/goravel/hertzframe
+module hertzframe
 
 go 1.20
 
@@ -62,11 +62,4 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace (
-	github.com/go-pkgz/migrate/v2/gorm => ./migrate_gorm
-	hertzframe/app => ./app
-	hertzframe/config => ./config
-	hertzframe/database => ./database
-	hertzframe/middleware => ./middleware
-	hertzframe/providers => ./providers
-)
+replace github.com/go-pkgz/migrate/v2/gorm => ./migrate_gorm

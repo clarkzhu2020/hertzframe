@@ -2,8 +2,6 @@ package artisan
 
 import (
 	"fmt"
-	"hertzframe/bootstrap"
-	"hertzframe/framework/database"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -11,6 +9,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"hertzframe/bootstrap"
+	"hertzframe/framework/database"
 
 	"gorm.io/gorm"
 )
