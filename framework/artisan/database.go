@@ -21,7 +21,11 @@ func runMigrations() {
 	fmt.Println("Running database migrations...")
 
 	// Get the database connection
-	db := database.GetDefaultConnection()
+	db, err := database.GetDefaultConnection()
+	if err != nil {
+		fmt.Printf("Error: Failed to get database connection: %v\n", err)
+		return
+	}
 	if db == nil {
 		fmt.Println("Error: No database connection available")
 		return
@@ -79,7 +83,11 @@ func rollbackMigrations() {
 	fmt.Println("Rolling back database migrations...")
 
 	// Get the database connection
-	db := database.GetDefaultConnection()
+	db, err := database.GetDefaultConnection()
+	if err != nil {
+		fmt.Printf("Error: Failed to get database connection: %v\n", err)
+		return
+	}
 	if db == nil {
 		fmt.Println("Error: No database connection available")
 		return

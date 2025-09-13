@@ -3,10 +3,17 @@ package main
 import (
 	"os"
 
+	"hertzframe/bootstrap"
 	"hertzframe/framework/artisan"
 )
 
 func main() {
-	// Create and run the artisan command line tool
-	artisan.NewKernel().Handle(os.Args[1:])
+	// Create application instance for artisan commands
+	app := bootstrap.CreateApplication()
+
+	// Create artisan kernel with application instance
+	kernel := artisan.NewKernelWithApp(app)
+
+	// Handle command line arguments
+	kernel.Handle(os.Args[1:])
 }

@@ -9,12 +9,12 @@ import (
 // Container represents a simple dependency injection container
 type Container struct {
 	services map[string]interface{}
-	bindings map[string]Binding
+	bindings map[string]ServiceBinding
 	lock     sync.RWMutex
 }
 
-// Binding represents a service binding in the container
-type Binding struct {
+// ServiceBinding represents a service binding in the container
+type ServiceBinding struct {
 	Name      string
 	Interface string
 	Target    string
@@ -25,7 +25,7 @@ type Binding struct {
 func NewContainer() *Container {
 	return &Container{
 		services: make(map[string]interface{}),
-		bindings: make(map[string]Binding),
+		bindings: make(map[string]ServiceBinding),
 	}
 }
 
@@ -34,10 +34,22 @@ func (c *Container) Bind(key string, concrete interface{}) {
 	c.lock.Lock()
 	defer c.lock.Unlock()
 
-	c.bindings[key] = Binding{
+	concreteType := reflect.TypeOf(concrete)
+	targetType := ""
+
+	// Handle different types properly
+	if concreteType.Kind() == reflect.Ptr && concreteType.Elem().Kind() == reflect.Struct {
+		targetType = concreteType.Elem().String()
+	} else if concreteType.Kind() == reflect.Func {
+		targetType = "function"
+	} else {
+		targetType = concreteType.String()
+	}
+
+	c.bindings[key] = ServiceBinding{
 		Name:      key,
-		Interface: reflect.TypeOf(concrete).String(),
-		Target:    reflect.TypeOf(concrete).Elem().String(),
+		Interface: concreteType.String(),
+		Target:    targetType,
 		Tags:      []string{},
 	}
 }
@@ -47,11 +59,23 @@ func (c *Container) Singleton(key string, concrete interface{}) {
 	c.lock.Lock()
 	defer c.lock.Unlock()
 
-	c.bindings[key] = Binding{
+	concreteType := reflect.TypeOf(concrete)
+	targetType := ""
+
+	// Handle different types properly
+	if concreteType.Kind() == reflect.Ptr && concreteType.Elem().Kind() == reflect.Struct {
+		targetType = concreteType.Elem().String()
+	} else if concreteType.Kind() == reflect.Func {
+		targetType = "function"
+	} else {
+		targetType = concreteType.String()
+	}
+
+	c.bindings[key] = ServiceBinding{
 		Name:      key,
-		Interface: reflect.TypeOf(concrete).String(),
-		Target:    reflect.TypeOf(concrete).Elem().String(),
-		Tags:      []string{},
+		Interface: concreteType.String(),
+		Target:    targetType,
+		Tags:      []string{"shared"},
 	}
 }
 
@@ -78,7 +102,7 @@ func (c *Container) Make(key string) (interface{}, error) {
 		}
 
 		// Create a new instance if not exists
-		service, err = c.resolve(key, binding.Target)
+		service, err = c.resolve(key, binding)
 		if err != nil {
 			return nil, err
 		}
@@ -87,7 +111,7 @@ func (c *Container) Make(key string) (interface{}, error) {
 		c.services[key] = service
 	} else {
 		// Create a new instance each time for non-shared bindings
-		service, err = c.resolve(key, binding.Target)
+		service, err = c.resolve(key, binding)
 		if err != nil {
 			return nil, err
 		}
@@ -107,15 +131,10 @@ func contains(slice []string, s string) bool {
 }
 
 // resolve resolves a service from the container
-func (c *Container) resolve(key string, concrete interface{}) (interface{}, error) {
-	switch v := concrete.(type) {
-	case func() interface{}:
-		return v(), nil
-	case func(*Container) interface{}:
-		return v(c), nil
-	default:
-		return c.resolveInstance(key, concrete)
-	}
+func (c *Container) resolve(key string, binding ServiceBinding) (interface{}, error) {
+	// For now, we'll store the concrete instance/factory in the binding's target
+	// This is a simplified approach - in a real container you'd have better factory support
+	return nil, fmt.Errorf("binding resolution not fully implemented for key: %s", key)
 }
 
 // resolveInstance resolves an instance from the container

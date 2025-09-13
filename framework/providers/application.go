@@ -11,19 +11,18 @@ type ApplicationServiceProvider struct {
 }
 
 // NewApplicationServiceProvider creates a new application service provider
-func NewApplicationServiceProvider(cfg *config.Config) *ApplicationServiceProvider {
+func NewApplicationServiceProvider() *ApplicationServiceProvider {
 	return &ApplicationServiceProvider{
-		config:  cfg,
-		manager: NewServiceProviderManager(cfg),
+		config:  config.GetInstance(),
+		manager: NewServiceProviderManager(),
 	}
 }
 
 // Register registers core service providers
 func (asp *ApplicationServiceProvider) Register() error {
 	// Register core service providers
-	asp.manager.Register(NewConfigServiceProvider(asp.config))
-	asp.manager.Register(NewDatabaseServiceProvider(asp.config))
-	asp.manager.Register(NewMiddlewareServiceProvider(asp.config))
+	asp.manager.Register(NewConfigServiceProvider())
+	asp.manager.Register(NewDatabaseServiceProvider())
 
 	return nil
 }

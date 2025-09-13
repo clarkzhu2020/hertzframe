@@ -11,6 +11,10 @@ import (
 var (
 	// Global connection manager instance
 	instance *ConnectionManager
+	// Global factory manager instance
+	factoryManager *ModelFactoryManager
+	// Global seeder manager instance
+	seederManager *DatabaseSeederManager
 	// Mutex for thread safety
 	mutex sync.RWMutex
 	// Flag to check if manager is initialized
@@ -29,6 +33,13 @@ func Initialize() {
 		}
 
 		instance = NewConnectionManager(config.GetInstance())
+		factoryManager = NewFactoryManager()
+
+		// Initialize seeder manager when we have a database connection
+		if db, err := instance.Connect(config.GetInstance().GetString("database.default")); err == nil {
+			seederManager = NewSeederManager(db)
+		}
+
 		initialized = true
 	}
 }
@@ -56,11 +67,43 @@ func GetConnection(name string) *gorm.DB {
 }
 
 // GetDefaultConnection returns the default database connection
-func GetDefaultConnection() *gorm.DB {
-	return GetManager().GetDefaultConnection()
+func GetDefaultConnection() (*gorm.DB, error) {
+	defaultConn := config.GetInstance().GetString("database.default")
+	return GetManager().Connect(defaultConn)
 }
 
 // DB returns the default database connection (alias for GetDefaultConnection)
 func DB() *gorm.DB {
-	return GetDefaultConnection()
+	db, _ := GetDefaultConnection()
+	return db
+}
+
+// GetFactoryManager returns the global factory manager
+func GetFactoryManager() *ModelFactoryManager {
+	if !initialized {
+		Initialize()
+	}
+	mutex.RLock()
+	defer mutex.RUnlock()
+	return factoryManager
+}
+
+// GetSeederManager returns the global seeder manager
+func GetSeederManager() *DatabaseSeederManager {
+	if !initialized {
+		Initialize()
+	}
+	mutex.RLock()
+	defer mutex.RUnlock()
+	return seederManager
+}
+
+// Factories returns the factory manager for creating test data
+func Factories() *ModelFactoryManager {
+	return GetFactoryManager()
+}
+
+// Seeders returns the seeder manager for seeding database
+func Seeders() *DatabaseSeederManager {
+	return GetSeederManager()
 }

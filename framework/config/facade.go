@@ -80,9 +80,10 @@ func Set(key string, value interface{}) {
 	GetInstance().Set(key, value)
 }
 
-// Env returns the application environment
-func Env() string {
-	return GetInstance().Env()
+// Env returns the application environment when called without parameters,
+// or gets environment variable value when called with parameters (Goravel compatible)
+func Env(args ...string) string {
+	return GetInstance().Env(args...)
 }
 
 // IsLocal checks if the application is in local environment
@@ -98,4 +99,9 @@ func IsProduction() bool {
 // Debug returns whether debug mode is enabled
 func Debug() bool {
 	return GetInstance().Debug()
+}
+
+// EnvVar gets an environment variable with an optional default value
+func EnvVar(key string, defaultValue ...string) string {
+	return GetInstance().EnvVar(key, defaultValue...)
 }

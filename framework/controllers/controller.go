@@ -2,8 +2,6 @@ package controllers
 
 import (
 	"context"
-	"encoding/json"
-	"net/http"
 
 	happ "github.com/cloudwego/hertz/pkg/app"
 	"github.com/cloudwego/hertz/pkg/common/utils"
@@ -80,29 +78,14 @@ func (c *Controller) View(ctx context.Context, rc *happ.RequestContext, template
 	c.JSON(ctx, rc, consts.StatusOK, data)
 }
 
-// Request returns the request data
-func (c *Controller) Request(rc *happ.RequestContext) *http.Request {
-	// This is a simplified implementation
-	// In a real implementation, you might want to wrap the request
-	return rc.Request
-}
-
-// Response returns the response writer
-func (c *Controller) Response(rc *happ.RequestContext) http.ResponseWriter {
-	// This is a simplified implementation
-	// In a real implementation, you might want to wrap the response
-	return rc.Response
-}
-
 // Bind binds request data to a struct
 func (c *Controller) Bind(ctx context.Context, rc *happ.RequestContext, obj interface{}) error {
 	// Try to bind JSON data first
-	if rc.Request.Header.Get("Content-Type") == "application/json" {
-		return json.Unmarshal(rc.Request.Body(), obj)
+	if string(rc.ContentType()) == "application/json" {
+		return rc.Bind(obj)
 	}
 
 	// If not JSON, try form data
-	// This is a simplified implementation
 	return rc.Bind(obj)
 }
 

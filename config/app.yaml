@@ -5,13 +5,15 @@ app:
   host: "127.0.0.1"
   port: "8888"
   timezone: "UTC"
+  url: "http://localhost:8888"
+  key: ""
 
 database:
   default: "sqlite"
   connections:
     sqlite:
       driver: "sqlite"
-      database: "storage/database.db"
+      database: "hertzframe.db"
     mysql:
       driver: "mysql"
       host: "127.0.0.1"
@@ -27,9 +29,91 @@ database:
       username: "postgres"
       password: ""
 
+redis:
+  host: "127.0.0.1"
+  port: "6379"
+  password: ""
+  database: "0"
+  pool_size: 20
+
+queue:
+  connection: "memory"  # memory, redis
+  default: "default"
+  prefix: "queues"
+
+cache:
+  driver: "memory"  # memory, redis
+  prefix: "hertzframe_cache"
+  default_ttl: 3600  # 1 hour in seconds
+
+session:
+  driver: "file"  # file, redis, memory
+  name: "hertzframe_session"
+  lifetime: 120  # minutes
+  encrypt: false
+  prefix: "sessions"
+
+mail:
+  mailer: "smtp"
+  host: "smtp.mailtrap.io"
+  port: "2525"
+  username: ""
+  password: ""
+  encryption: "tls"
+  from:
+    address: "hello@example.com"
+    name: "HertzFrame"
+
 logging:
-  default: "single"
+  default: "daily"
   channels:
     single:
       driver: "single"
       path: "storage/logs/hertzframe.log"
+    daily:
+      driver: "daily"
+      path: "storage/logs/hertzframe.log"
+      days: 14
+    stack:
+      driver: "stack"
+      channels: ["single"]
+  level: "debug"
+  days: "14"
+
+jwt:
+  secret: ""
+  ttl: 60
+  refresh_ttl: 20160
+
+services:
+  aws:
+    access_key_id: ""
+    secret_access_key: ""
+    default_region: "us-east-1"
+    bucket: ""
+  pusher:
+    app_id: ""
+    app_key: ""
+    app_secret: ""
+    host: ""
+    port: 443
+    scheme: "https"
+    app_cluster: "mt1"
+
+ai:
+  default_model: "gpt-3.5-turbo"
+  model_provider: "openai"
+  api_key: ""
+  api_base: "https://api.openai.com/v1"
+  temperature: 0.7
+  max_tokens: 2048
+  system_prompt: "You are a helpful AI assistant."
+  max_history: 20
+  stream_enabled: true
+  agent_timeout: 30
+  max_iterations: 10
+  tools_enabled: true
+  enabled_tools:
+    - "http_request"
+    - "get_weather"
+    - "calculator"

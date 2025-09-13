@@ -2,8 +2,6 @@ package providers
 
 import (
 	"log"
-
-	"hertzframe/framework/config"
 )
 
 // ServiceProvider defines the interface for service providers
@@ -18,14 +16,13 @@ type ServiceProvider interface {
 // ServiceProviderManager manages service providers
 type ServiceProviderManager struct {
 	providers []ServiceProvider
-	config    *config.Config
+	booted    bool
 }
 
 // NewServiceProviderManager creates a new service provider manager
-func NewServiceProviderManager(cfg *config.Config) *ServiceProviderManager {
+func NewServiceProviderManager() *ServiceProviderManager {
 	return &ServiceProviderManager{
 		providers: make([]ServiceProvider, 0),
-		config:    cfg,
 	}
 }
 
@@ -36,6 +33,10 @@ func (spm *ServiceProviderManager) Register(provider ServiceProvider) {
 
 // Boot boots all registered service providers
 func (spm *ServiceProviderManager) Boot() error {
+	if spm.booted {
+		return nil
+	}
+
 	log.Println("Booting service providers...")
 
 	for _, provider := range spm.providers {
@@ -50,6 +51,7 @@ func (spm *ServiceProviderManager) Boot() error {
 		}
 	}
 
+	spm.booted = true
 	log.Println("Service providers booted successfully")
 	return nil
 }
@@ -57,4 +59,9 @@ func (spm *ServiceProviderManager) Boot() error {
 // GetProviders returns all registered service providers
 func (spm *ServiceProviderManager) GetProviders() []ServiceProvider {
 	return spm.providers
+}
+
+// IsBooted returns whether the service providers have been booted
+func (spm *ServiceProviderManager) IsBooted() bool {
+	return spm.booted
 }
