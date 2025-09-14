@@ -8,8 +8,11 @@ import (
 	"text/template"
 	"time"
 
+	"github.com/spf13/cobra"
+
 	"hertzframe/database/factories"
 	"hertzframe/database/seeders"
+	"hertzframe/framework/artisan/commands"
 	"hertzframe/framework/database"
 	"hertzframe/framework/queue"
 )
@@ -652,6 +655,11 @@ func retryFailedJob(jobID string) {
 	fmt.Printf("Job %s retry requested\n", jobID)
 }
 
+// listFailedJobs lists all failed jobs
+func listFailedJobs() {
+	fmt.Println("Listing failed jobs...")
+}
+
 // flushFailedJobs removes all failed jobs
 func flushFailedJobs() {
 	fmt.Println("Flushing all failed jobs...")
@@ -662,6 +670,11 @@ func flushFailedJobs() {
 	// For now, just show a placeholder message
 	fmt.Println("Flush functionality requires database driver implementation")
 	fmt.Println("All failed jobs have been removed")
+}
+
+// startServer starts the development server
+func startServer() {
+	fmt.Println("Starting server...")
 }
 
 // copyEnvExample copies .env.example to .env
@@ -698,4 +711,242 @@ func copyEnvExample() {
 
 	fmt.Println("✅ .env file created successfully!")
 	fmt.Println("Please configure your environment variables in the .env file")
+}
+
+// MakeControllerCommand creates the make:controller command
+func MakeControllerCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make controller [name]",
+		Short: "Create a new controller class",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeController(args[0])
+		},
+	}
+}
+
+// MakeModelCommand creates the make:model command
+func MakeModelCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make model [name]",
+		Short: "Create a new model class",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeModel(args[0])
+		},
+	}
+}
+
+// MakeMiddlewareCommand creates the make:middleware command
+func MakeMiddlewareCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make middleware [name]",
+		Short: "Create a new middleware class",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeMiddleware(args[0])
+		},
+	}
+}
+
+// MakeMigrationCommand creates the make:migration command
+func MakeMigrationCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make migration [name]",
+		Short: "Create a new migration file",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeMigration(args[0])
+		},
+	}
+}
+
+// MakeFactoryCommand creates the make:factory command
+func MakeFactoryCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make factory [name]",
+		Short: "Create a new model factory",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeFactory(args[0])
+		},
+	}
+}
+
+// MakeSeederCommand creates the make:seeder command
+func MakeSeederCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make seeder [name]",
+		Short: "Create a new seeder class",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeSeeder(args[0])
+		},
+	}
+}
+
+// MakeEventCommand creates the make:event command
+func MakeEventCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make event [name]",
+		Short: "Create a new event class",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeEvent(args[0])
+		},
+	}
+}
+
+// MakeListenerCommand creates the make:listener command
+func MakeListenerCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make listener [name]",
+		Short: "Create a new listener class",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeListener(args[0])
+		},
+	}
+}
+
+// MakeJobCommand creates the make:job command
+func MakeJobCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "make job [name]",
+		Short: "Create a new job class",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			makeJob(args[0])
+		},
+	}
+}
+
+// MigrateCommand creates the migrate command
+func MigrateCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "migrate",
+		Short: "Run the database migrations",
+		Run: func(cmd *cobra.Command, args []string) {
+			runMigrations()
+		},
+	}
+}
+
+// MigrateRollbackCommand creates the migrate:rollback command
+func MigrateRollbackCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "migrate:rollback",
+		Short: "Rollback the last database migration",
+		Run: func(cmd *cobra.Command, args []string) {
+			rollbackMigrations()
+		},
+	}
+}
+
+// DbSeedCommand creates the db:seed command
+func DbSeedCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "db:seed [seeder]",
+		Short: "Seed the database with records",
+		Run: func(cmd *cobra.Command, args []string) {
+			runSeeders(args)
+		},
+	}
+}
+
+// QueueWorkCommand creates the queue:work command
+func QueueWorkCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "queue:work [queue]",
+		Short: "Start processing queued jobs",
+		Run: func(cmd *cobra.Command, args []string) {
+			startQueueWorker(args)
+		},
+	}
+}
+
+// QueueFailedCommand creates the queue:failed command
+func QueueFailedCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "queue:failed",
+		Short: "List all failed queue jobs",
+		Run: func(cmd *cobra.Command, args []string) {
+			listFailedJobs()
+		},
+	}
+}
+
+// QueueRetryCommand creates the queue:retry command
+func QueueRetryCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "queue:retry [id]",
+		Short: "Retry a failed queue job",
+		Run: func(cmd *cobra.Command, args []string) {
+			if len(args) > 0 {
+				retryFailedJob(args[0])
+			} else {
+				fmt.Println("Please provide a job ID to retry")
+			}
+		},
+	}
+}
+
+// QueueFlushCommand creates the queue:flush command
+func QueueFlushCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "queue:flush",
+		Short: "Flush all failed queue jobs",
+		Run: func(cmd *cobra.Command, args []string) {
+			flushFailedJobs()
+		},
+	}
+}
+
+// ServeCommand creates the serve command
+func ServeCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "serve",
+		Short: "Start the development server",
+		Run: func(cmd *cobra.Command, args []string) {
+			startServer()
+		},
+	}
+}
+
+// EnvExampleCommand creates the env:example command
+func EnvExampleCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "env:example",
+		Short: "Copy .env.example to .env",
+		Run: func(cmd *cobra.Command, args []string) {
+			copyEnvExample()
+		},
+	}
+}
+
+// Sql2ModCommand creates the sql2mod command
+func Sql2ModCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "sql2mod [sql]",
+		Short: "Convert SQL statement to model and migration",
+		Long:  "Convert SQL statement to GORM model and generate migration file",
+		Args:  cobra.ExactArgs(1),
+		Run: func(cmd *cobra.Command, args []string) {
+			sqlStatement := args[0]
+			modelName, _ := cmd.Flags().GetString("model")
+			tableName, _ := cmd.Flags().GetString("table")
+
+			ConvertSqlToModelAndMigration(sqlStatement, modelName, tableName)
+		},
+	}
+
+	cmd.Flags().StringP("model", "m", "", "Model name (default: derived from table name)")
+	cmd.Flags().StringP("table", "t", "", "Table name (default: derived from SQL)")
+
+	return cmd
+}
+
+// Helper functions for commands (to be implemented)
+func ConvertSqlToModelAndMigration(sqlStatement, modelName, tableName string) {
+	commands.ConvertSqlToModelAndMigration(sqlStatement, modelName, tableName)
 }

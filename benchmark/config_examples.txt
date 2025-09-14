@@ -1,0 +1,77 @@
+# TPS Benchmark Configuration Examples
+# Copy and modify these configurations in tps_benchmark.go
+
+# Basic Configuration Template
+config := &BenchmarkConfig{
+    Duration:      30 * time.Second,              # Test duration
+    Concurrency:   10,                            # Number of concurrent connections  
+    TargetURL:     "http://localhost:8080/",      # URL to test
+    Method:        "GET",                         # HTTP method (GET, POST, PUT, DELETE)
+    RequestDelay:  0,                             # Delay between requests (0 for max speed)
+    Headers: map[string]string{
+        "User-Agent":   "TPS-Benchmark/1.0",
+        "Accept":       "application/json",
+        "Content-Type": "application/json",
+    },
+    Body: "",                                     # Request body for POST/PUT
+}
+
+# Example Configurations for Different Scenarios:
+
+## 1. Quick Health Check (5 seconds, low concurrency)
+Duration:      5 * time.Second
+Concurrency:   5
+TargetURL:     "http://localhost:8080/health"
+
+## 2. API Endpoint Test (JSON responses)
+Duration:      30 * time.Second
+Concurrency:   25
+TargetURL:     "http://localhost:8080/api/users"
+Headers: map[string]string{
+    "Accept": "application/json",
+    "Authorization": "Bearer your-token-here",
+}
+
+## 3. POST Request Test
+Duration:      20 * time.Second
+Concurrency:   15
+TargetURL:     "http://localhost:8080/api/users"
+Method:        "POST"
+Headers: map[string]string{
+    "Content-Type": "application/json",
+}
+Body: `{"name": "Test User", "email": "test@example.com"}`
+
+## 4. High Load Test (stress testing)
+Duration:      60 * time.Second
+Concurrency:   200
+TargetURL:     "http://localhost:8080/"
+
+## 5. Sustained Load Test (endurance testing)
+Duration:      300 * time.Second  # 5 minutes
+Concurrency:   50
+TargetURL:     "http://localhost:8080/"
+
+## 6. Database-heavy Endpoint Test
+Duration:      45 * time.Second
+Concurrency:   30
+TargetURL:     "http://localhost:8080/api/posts"
+RequestDelay:  10 * time.Millisecond  # Small delay to reduce DB pressure
+
+## 7. Static File Test
+Duration:      20 * time.Second
+Concurrency:   100
+TargetURL:     "http://localhost:8080/static/style.css"
+
+## 8. WebSocket Connection Test (if applicable)
+Duration:      30 * time.Second
+Concurrency:   20
+TargetURL:     "ws://localhost:8080/ws"
+
+# Performance Thresholds to Watch For:
+# - TPS > 1000: Excellent performance
+# - TPS 500-1000: Good performance  
+# - TPS 100-500: Moderate performance
+# - TPS < 100: May need optimization
+# - Error Rate > 1%: Investigate server issues
+# - Response Time > 1s: Consider optimization

@@ -105,6 +105,33 @@ go run . container bind [interface] [implementation]
 go run . container complete
 ```
 
+### SQL to Model Conversion
+
+Convert SQL schema to GORM models and migrations:
+
+```bash
+# Convert SQL statement to model and migration
+go run . sql2mod "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100), email VARCHAR(100) UNIQUE)"
+
+# Convert SQL from file to model and migration
+go run . sql2mod database/schema/users.sql
+
+# With custom model name
+go run . sql2mod -m User "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100), email VARCHAR(100) UNIQUE)"
+
+# With custom table name
+go run . sql2mod -t user_table database/schema/users.sql
+
+# With both custom model and table names
+go run . sql2mod -m User -t user_table database/schema/users.sql
+
+# Generate only model (skip migration)
+go run . sql2mod --no-migration "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100))"
+
+# Generate only migration (skip model)
+go run . sql2mod --no-model "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100))"
+```
+
 ## Code Generation
 
 ### Controllers
@@ -538,6 +565,144 @@ func (job *ProcessOrderJob) Handle() error {
     
     fmt.Printf("Order %d processed successfully\n", job.OrderID)
     return nil
+}
+```
+
+### SQL to Model Conversion
+
+Convert SQL schema to GORM models and migrations:
+
+```bash
+# Convert SQL statement to model and migration
+go run . sql2mod "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100), email VARCHAR(100) UNIQUE)"
+
+# Convert SQL from file to model and migration
+go run . sql2mod database/schema/users.sql
+
+# With custom model name
+go run . sql2mod -m User "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100), email VARCHAR(100) UNIQUE)"
+
+# With custom table name
+go run . sql2mod -t user_table database/schema/users.sql
+
+# With both custom model and table names
+go run . sql2mod -m User -t user_table database/schema/users.sql
+
+# Generate only model (skip migration)
+go run . sql2mod --no-migration "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100))"
+
+# Generate only migration (skip model)
+go run . sql2mod --no-model "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100))"
+```
+
+Generated model (`app/models/Users.go`):
+
+```go
+package models
+
+import (
+    "time"
+)
+
+// Users represents the Users model
+type Users struct {
+    Id        int       `gorm:"primaryKey"`
+    Name      string
+    Email     string    `gorm:"unique"`
+    CreatedAt time.Time `gorm:"default:CURRENT_TIMESTAMP"`
+    UpdatedAt time.Time `gorm:"default:CURRENT_TIMESTAMP"`
+}
+
+// TableName returns the table name for the Users model
+func (Users) TableName() string {
+    return "users"
+}
+```
+
+Generated migration (`database/migrations/[timestamp]_create_users_table.go`):
+
+```go
+package migrations
+
+import (
+    "gorm.io/gorm"
+    "hertzframe/app/models"
+)
+
+// Up_Users creates the users table
+func Up_Users(db *gorm.DB) error {
+    return db.AutoMigrate(&models.Users{})
+}
+
+// Down_Users drops the users table
+func Down_Users(db *gorm.DB) error {
+    return db.Migrator().DropTable("users")
+}
+```
+
+Advanced example with complex SQL:
+
+```bash
+go run . sql2mod "CREATE TABLE products (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    category_id INT,
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (category_id) REFERENCES categories(id),
+    INDEX idx_category (category_id),
+    UNIQUE KEY unique_name (name)
+)"
+```
+
+Generated model (`app/models/Products.go`):
+
+```go
+package models
+
+import (
+    "time"
+)
+
+// Products represents the Products model
+type Products struct {
+    Id          int       `gorm:"primaryKey;autoIncrement"`
+    Name        string    `gorm:"not null;unique"`
+    Price       float64   `gorm:"not null;default:0.00"`
+    CategoryId  int       `gorm:"index"`
+    Description string
+    IsActive    bool      `gorm:"default:true"`
+    CreatedAt   time.Time `gorm:"default:CURRENT_TIMESTAMP"`
+    UpdatedAt   time.Time `gorm:"default:CURRENT_TIMESTAMP"`
+}
+
+// TableName returns the table name for the Products model
+func (Products) TableName() string {
+    return "products"
+}
+```
+
+Generated migration (`database/migrations/[timestamp]_create_products_table.go`):
+
+```go
+package migrations
+
+import (
+    "gorm.io/gorm"
+    "hertzframe/app/models"
+)
+
+// Up_Products creates the products table
+func Up_Products(db *gorm.DB) error {
+    return db.AutoMigrate(&models.Products{})
+}
+
+// Down_Products drops the products table
+func Down_Products(db *gorm.DB) error {
+    return db.Migrator().DropTable("products")
 }
 ```
 

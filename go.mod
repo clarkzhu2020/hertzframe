@@ -5,7 +5,6 @@ go 1.20
 require (
 	github.com/cloudwego/eino v0.5.2
 	github.com/cloudwego/hertz v0.10.2
-	github.com/go-pkgz/migrate/v2/gorm v0.0.0-00010101000000-000000000000
 	github.com/joho/godotenv v1.5.1
 	github.com/redis/go-redis/v9 v9.14.0
 	github.com/spf13/cobra v1.10.1
